@@ -51,13 +51,17 @@ export const INVR17_FIELDS: FieldMapping[] = [
 export const LRPR05_FIELDS: FieldMapping[] = [
   { standard: '料號', aliases: ['品號', '物料編號'] },
   { standard: '品名', aliases: ['物料名稱', '名稱'] },
-  { standard: '異動類型', aliases: ['來源型態', '單據類型', '類型', '型態'] },
+  { standard: '規格', aliases: [] },
+  { standard: '單位', aliases: ['計量單位'] },
+  { standard: '日期', aliases: ['需求日期', '供給日期', '需求日', '供給日', '預計日'] },
+  { standard: '異動類型', aliases: ['來源型態', '單據類型', '類型', '型態', '異動別', '供需型態'] },
+  { standard: '庫別', aliases: ['倉庫'] },
+  { standard: '庫別名稱', aliases: ['倉庫名稱'] },
+  { standard: '異動數量', aliases: ['需求量', '供給量', '需求數量', '供給數量', '數量', '扣帳數量', '入庫數量'] },
+  { standard: '預計量', aliases: ['預計數量', '預估結存', '預計庫存', '結存量', '預計結存', '結存數量'] },
+  { standard: '結存低於安全', aliases: ['結存<安全存量', '低於安全存量'] },
+  { standard: '備註', aliases: ['說明', '附註', '摘要'] },
   { standard: '單據號碼', aliases: ['單號', '來源單號', '文件號碼'] },
-  { standard: '需求日期', aliases: ['需求日', '扣帳日期'] },
-  { standard: '供給日期', aliases: ['供給日', '入庫日期', '預計日'] },
-  { standard: '需求量', aliases: ['需求數量', '扣帳數量'] },
-  { standard: '供給量', aliases: ['供給數量', '入庫數量'] },
-  { standard: '預計量', aliases: ['預計數量', '預估結存', '預計庫存', '結存量'] },
 ];
 
 export const PURR16_FIELDS: FieldMapping[] = [

@@ -35,9 +35,9 @@ const REPORT_SIGNATURES: ReportSignature[] = [
   },
   {
     type: 'LRPR05',
-    sheetKeywords: ['LRPR05', '預計', '庫存預計'],
-    titleKeywords: ['庫存預計', 'LRPR05', '預計狀況', '庫存預計狀況'],
-    requiredFields: ['料號', '異動類型'],
+    sheetKeywords: ['LRPR05', '預計', '庫存預計', '供需'],
+    titleKeywords: ['庫存預計', 'LRPR05', '預計狀況', '庫存預計狀況', '品號供需', '供需明細'],
+    requiredFields: ['料號', '異動類型', '預計量'],
   },
   {
     type: 'PURR16',

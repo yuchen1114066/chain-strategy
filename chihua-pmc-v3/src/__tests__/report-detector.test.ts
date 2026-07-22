@@ -65,9 +65,9 @@ describe('detectReportType', () => {
 
   it('detects LRPR05 from header row', () => {
     const rows = [
-      ['庫存預計狀況 LRPR05'],
+      ['品號供需明細表'],
       [],
-      ['料號', '品名', '異動類型', '單據號碼', '需求日期', '供給日期', '需求量', '供給量', '預計量'],
+      ['品號', '品名', '規格', '單位', '日期', '異動別', '庫別', '庫別名稱', '異動數量', '預計結存', '結存<安全存量', '備註'],
     ];
     const result = detectReportType('LRPR05', rows, 'test.xlsx');
     expect(result).not.toBeNull();

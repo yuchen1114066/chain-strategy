@@ -231,15 +231,24 @@ function parseRow(
     case 'LRPR05': {
       const materialNo = s('料號');
       if (!materialNo) return null;
+
+      const transactionType = s('異動類型');
+      const dateVal = d('日期') || d('需求日期') || d('供給日期');
+      const qty = n('異動數量');
+      const docNo = s('單據號碼') || s('備註');
+
+      const isSupply = /進貨|入庫|供給|採購/.test(transactionType);
+      const isDemand = /領用|需求|扣帳|出庫/.test(transactionType);
+
       return {
         materialNo,
         materialName: s('品名'),
-        transactionType: s('異動類型'),
-        documentNo: s('單據號碼'),
-        demandDate: d('需求日期'),
-        supplyDate: d('供給日期'),
-        demandQuantity: n('需求量'),
-        supplyQuantity: n('供給量'),
+        transactionType,
+        documentNo: docNo,
+        demandDate: isDemand ? dateVal : '',
+        supplyDate: isSupply ? dateVal : (isDemand ? '' : dateVal),
+        demandQuantity: isDemand ? qty : 0,
+        supplyQuantity: isSupply ? qty : 0,
         projectedQuantity: n('預計量'),
         ...base,
       } satisfies ProjectedInventory;

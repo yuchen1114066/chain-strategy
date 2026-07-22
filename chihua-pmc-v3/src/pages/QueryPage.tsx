@@ -493,30 +493,22 @@ function ProjectedInventorySection({
         <table className="data-table">
           <thead>
             <tr>
-              <th>料號</th>
-              <th>品名</th>
+              <th>日期</th>
               <th>異動類型</th>
-              <th>單據號碼</th>
-              <th>需求日期</th>
-              <th>供給日期</th>
-              <th>需求量</th>
-              <th>供給量</th>
-              <th>預計量</th>
+              <th>異動數量</th>
+              <th>預計結存</th>
+              <th>單據/備註</th>
               <th>來源列</th>
             </tr>
           </thead>
           <tbody>
             {data.map((item, idx) => (
               <tr key={idx}>
-                <td>{displayValue(item.materialNo)}</td>
-                <td>{displayValue(item.materialName)}</td>
+                <td>{displayValue(item.demandDate || item.supplyDate)}</td>
                 <td>{displayValue(item.transactionType)}</td>
-                <td>{displayValue(item.documentNo)}</td>
-                <td>{displayValue(item.demandDate)}</td>
-                <td>{displayValue(item.supplyDate)}</td>
-                <td className="number">{displayValue(item.demandQuantity)}</td>
-                <td className="number">{displayValue(item.supplyQuantity)}</td>
+                <td className="number">{displayValue(item.demandQuantity || item.supplyQuantity || 0)}</td>
                 <td className="number">{displayValue(item.projectedQuantity)}</td>
+                <td>{displayValue(item.documentNo)}</td>
                 <td>{item._sourceRow}</td>
               </tr>
             ))}
