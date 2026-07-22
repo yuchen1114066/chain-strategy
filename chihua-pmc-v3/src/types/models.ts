@@ -162,3 +162,74 @@ export const REPORT_LABELS: Record<ReportType, string> = {
   PURR25: '廠商預交資料',
   MOCR10: '製令資料',
 };
+
+// ─── Supply-Demand Pegging Models ───
+
+export interface SupplyDemandEntry {
+  date: string;
+  transactionType: string;
+  quantity: number;
+  documentNo: string;
+  balanceAfter: number;
+  sourceReport: string;
+  sourceRow: number;
+  sourceFile: string;
+}
+
+export interface ManufacturingOrderAllocation {
+  moNo: string;
+  productNo: string;
+  productName: string;
+  requiredDate: string;
+  demandQuantity: number;
+  allocatedQuantity: number;
+  shortageQuantity: number;
+  balanceBefore: number;
+  balanceAfter: number;
+}
+
+export interface PurchaseOrderAllocation {
+  poNo: string;
+  poLine: string;
+  supplierNo: string;
+  supplierName: string;
+  materialNo: string;
+  openQuantity: number;
+  promisedDate: string;
+  latestPromiseDate: string;
+  allocations: PurchaseOrderMoAllocation[];
+  remainingQuantity: number;
+  earliestAffectedMo: string;
+  isLate: boolean;
+}
+
+export interface PurchaseOrderMoAllocation {
+  moNo: string;
+  allocatedQuantity: number;
+  moRequiredDate: string;
+}
+
+export interface NextRequiredPo {
+  poNo: string;
+  poLine: string;
+  minimumReceiptQuantity: number;
+  latestRequiredReceiptDate: string;
+  currentPromisedDate: string;
+  delayDays: number;
+  affectedManufacturingOrders: string[];
+}
+
+export interface MaterialPeggingResult {
+  materialNo: string;
+  materialName: string;
+  unit: string;
+  currentStock: number;
+  totalAllocated: number;
+  unallocatedStock: number;
+  supplyDemandLedger: SupplyDemandEntry[];
+  moAllocations: ManufacturingOrderAllocation[];
+  firstShortageMo: string | null;
+  lastFullyMetMo: string | null;
+  poAllocations: PurchaseOrderAllocation[];
+  nextRequiredPo: NextRequiredPo | null;
+}
