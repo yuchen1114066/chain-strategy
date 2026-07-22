@@ -136,14 +136,7 @@ function parseDetectedReport(
           successCount++;
         }
       } else {
-        failedCount++;
-        errors.push({
-          row: sourceRow,
-          field: '',
-          value: null,
-          message: '無法解析此列',
-          severity: 'error',
-        });
+        // key fields missing — likely subtotal, group header, or non-data row; skip silently
       }
     } catch (e) {
       failedCount++;

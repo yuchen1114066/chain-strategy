@@ -59,10 +59,11 @@ export default function DataManagementPage() {
       )[0];
   };
 
-  const handleFileImport = async (type: ReportType, file: File) => {
+  const handleFileImport = async (_targetType: ReportType, file: File) => {
+    const tempType = _targetType;
     setImportStates((prev) => ({
       ...prev,
-      [type]: { importing: true, progress: 0, message: '開始匯入...' },
+      [tempType]: { importing: true, progress: 0, message: '開始匯入...' },
     }));
 
     try {
@@ -70,51 +71,62 @@ export default function DataManagementPage() {
         onProgress: (percent, message) => {
           setImportStates((prev) => ({
             ...prev,
-            [type]: { importing: true, progress: percent, message },
+            [tempType]: { importing: true, progress: percent, message },
           }));
         },
       });
 
-      const matchedResult = results.find((r) => r.reportType === type);
-
-      if (!matchedResult) {
-        const detected = results.map((r) => r.reportType).join(', ');
+      if (results.length === 0) {
         alert(
-          detected
-            ? `此檔案被辨識為 ${detected}，而非 ${type}。\n請確認是否選擇了正確的報表。`
-            : `無法在此檔案中辨識出 ${REPORT_LABELS[type]} 的格式。\n請確認Excel的工作表名稱及欄位是否符合ERP匯出格式。`
+          `無法在此檔案中辨識出任何已知報表格式。\n請確認Excel的工作表名稱及欄位是否符合ERP匯出格式。`
         );
-        setImportStates((prev) => ({ ...prev, [type]: { importing: false, progress: 0, message: '' } }));
+        setImportStates((prev) => ({ ...prev, [tempType]: { importing: false, progress: 0, message: '' } }));
         return;
       }
 
-      await clearReportData(type);
-      const importRecord: ImportRecord = {
-        reportType: type,
-        fileName: file.name,
-        sheetName: matchedResult.sheetName,
-        headerRow: matchedResult.headerRow,
-        totalRows: matchedResult.totalRows,
-        successRows: matchedResult.successRows,
-        warningRows: matchedResult.warningRows,
-        failedRows: matchedResult.failedRows,
-        importTime: new Date().toISOString(),
-        fieldMapping: matchedResult.fieldMapping,
-        errors: matchedResult.errors,
-      };
+      const importedTypes: string[] = [];
 
-      await saveImportData(type, matchedResult.data, importRecord);
+      for (const result of results) {
+        const actualType = result.reportType;
+
+        await clearReportData(actualType);
+        const importRecord: ImportRecord = {
+          reportType: actualType,
+          fileName: file.name,
+          sheetName: result.sheetName,
+          headerRow: result.headerRow,
+          totalRows: result.totalRows,
+          successRows: result.successRows,
+          warningRows: result.warningRows,
+          failedRows: result.failedRows,
+          importTime: new Date().toISOString(),
+          fieldMapping: result.fieldMapping,
+          errors: result.errors,
+        };
+
+        await saveImportData(actualType, result.data, importRecord);
+        importedTypes.push(`${REPORT_LABELS[actualType]}(${actualType})`);
+      }
+
       await loadRecords();
 
       setImportStates((prev) => ({
         ...prev,
-        [type]: { importing: false, progress: 100, message: '匯入完成' },
+        [tempType]: { importing: false, progress: 100, message: '匯入完成' },
       }));
+
+      if (results.length === 1 && results[0].reportType !== _targetType) {
+        alert(
+          `此檔案被自動辨識為 ${importedTypes[0]}，已匯入至對應報表。`
+        );
+      } else if (results.length > 1) {
+        alert(`已從此檔案匯入 ${results.length} 種報表：\n${importedTypes.join('\n')}`);
+      }
     } catch (err) {
       alert(`匯入失敗: ${err instanceof Error ? err.message : String(err)}`);
       setImportStates((prev) => ({
         ...prev,
-        [type]: { importing: false, progress: 0, message: '' },
+        [tempType]: { importing: false, progress: 0, message: '' },
       }));
     }
   };
