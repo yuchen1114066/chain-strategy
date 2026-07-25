@@ -439,7 +439,8 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
     if (!code.trim()) { showToast("請輸入品號"); return; }
     const qty = parseInt(quantity);
     if (!qty || qty <= 0) { showToast("請輸入有效數量"); return; }
-    if (!summary.trim()) { showToast("請輸入摘要/單號"); return; }
+    if (!handler.trim()) { showToast("請選擇經辦人員"); return; }
+    if (txType === "out" && qty > stock) { showToast(`出庫數量不可超過目前庫存 ${stock}`); return; }
 
     const mats = loadMaterials();
     if (!mats[code]) {
@@ -450,13 +451,15 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
     const txs = loadTransactions();
     txs.push({
       id: Date.now(), code: code.trim(), type: txType, date,
-      summary: summary.trim(), quantity: qty,
+      summary: summary.trim() || (txType === "in" ? "現場入庫" : "現場出庫"), quantity: qty,
       handler: handler.trim(), remark: remark.trim(),
       createdAt: new Date().toISOString(),
     });
     saveTransactions(txs);
+    localStorage.setItem(HANDLER_KEY, handler.trim());
     setMaterials(loadMaterials());
     setTransactions(txs);
+    setCode("");
     setQuantity("");
     setSummary("");
     setRemark("");
@@ -519,10 +522,10 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
           <span style={{ fontSize: 12, color: DS.outline, fontFamily: FONT_MONO }}>V2.4.0</span>
         </div>
         <div style={{ fontFamily: FONT_HEADLINE, fontSize: 24, fontWeight: 700, color: DS.primary, marginBottom: 4 }}>
-          物料進出登記
+          倉庫快速作業
         </div>
         <div style={{ fontSize: 13, color: DS.onSurfaceVariant }}>
-          請填寫詳細物料異動資訊
+          掃描或輸入品號，選擇入庫／出庫並填數量
         </div>
       </div>
 
@@ -683,31 +686,43 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
         </div>
       )}
 
-      {/* Grid: 作業類型 | 經辦人員 */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <div style={{
-          background: DS.surface, borderRadius: 16, padding: 16, border: `1px solid ${DS.border}`,
-          boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-        }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: DS.onSurfaceVariant, marginBottom: 8 }}>作業類型</div>
-          <select
-            value={txType}
-            onChange={e => setTxType(e.target.value as "in" | "out")}
-            style={{
-              width: "100%", padding: "12px 10px", fontSize: 14, borderRadius: 12,
-              border: `1.5px solid ${DS.border}`, background: DS.bg, outline: "none",
-              fontFamily: FONT_BODY, color: DS.onSurface, appearance: "auto",
-            }}
-          >
-            <option value="in">入庫</option>
-            <option value="out">出庫</option>
-          </select>
+      {/* 作業類型：現場人員只要按一次大按鈕 */}
+      <div style={{
+        background: DS.surface, borderRadius: 16, padding: 16, border: `1px solid ${DS.border}`,
+        boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
+      }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: DS.onSurfaceVariant, marginBottom: 10 }}>1. 選擇作業</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          {(["in", "out"] as const).map(type => {
+            const active = txType === type;
+            const isIn = type === "in";
+            return (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setTxType(type)}
+                aria-pressed={active}
+                style={{
+                  height: 64, borderRadius: 14, cursor: "pointer",
+                  border: `2px solid ${isIn ? DS.secondary : DS.error}`,
+                  background: active ? (isIn ? DS.secondary : DS.error) : DS.surface,
+                  color: active ? DS.onPrimary : (isIn ? DS.secondary : DS.error),
+                  fontSize: 20, fontWeight: 800, fontFamily: FONT_BODY,
+                }}
+              >
+                {isIn ? "＋ 入庫" : "－ 出庫"}
+              </button>
+            );
+          })}
         </div>
-        <div style={{
+      </div>
+
+      {/* 經辦人員 */}
+      <div style={{
           background: DS.surface, borderRadius: 16, padding: 16, border: `1px solid ${DS.border}`,
           boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
         }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: DS.onSurfaceVariant, marginBottom: 8 }}>經辦人員</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: DS.onSurfaceVariant, marginBottom: 8 }}>2. 經辦人員（必填）</div>
           <select
             value={handler}
             onChange={e => setHandler(e.target.value)}
@@ -723,7 +738,6 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
               <option key={s.id} value={`${s.id} ${s.name}`}>{s.id} {s.name}</option>
             ))}
           </select>
-        </div>
       </div>
 
       {/* 異動日期 + 異動原因 */}
@@ -733,7 +747,7 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
         display: "flex", flexDirection: "column", gap: 12,
       }}>
         <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: DS.onSurfaceVariant, marginBottom: 8 }}>異動日期</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: DS.onSurfaceVariant, marginBottom: 8 }}>日期</div>
           <input
             type="date"
             value={date}
@@ -746,12 +760,12 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
           />
         </div>
         <div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: DS.onSurfaceVariant, marginBottom: 8 }}>異動原因</div>
+          <div style={{ fontSize: 12, fontWeight: 600, color: DS.onSurfaceVariant, marginBottom: 8 }}>單號／原因（選填）</div>
           <textarea
             value={summary}
             onChange={e => setSummary(e.target.value)}
-            placeholder="如：進貨入庫 (PO-1180)"
-            rows={2}
+            placeholder="例如：PO-1180；沒填會自動記為現場入庫/出庫"
+            rows={1}
             style={{
               width: "100%", padding: "12px 14px", fontSize: 14, borderRadius: 12,
               border: `1.5px solid ${DS.border}`, background: DS.bg, outline: "none",
@@ -783,7 +797,7 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
         display: "flex", flexDirection: "column", alignItems: "center", gap: 16,
       }}>
         <div style={{ fontSize: 12, fontWeight: 700, color: DS.secondary, letterSpacing: "0.1em", fontFamily: FONT_HEADLINE }}>
-          QUANTITY
+          3. 輸入數量
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <button
@@ -835,12 +849,12 @@ function CardTab({ showToast }: { showToast: (m: string) => void }) {
           boxShadow: "0 2px 8px rgba(9,20,38,0.2)",
         }}
       >
-        確認登記
+        4. 確認{txType === "in" ? "入庫" : "出庫"}
       </button>
 
       {/* Info text */}
       <div style={{ textAlign: "center", fontSize: 11, color: DS.outline, padding: "0 8px" }}>
-        資料將即時同步至雲端伺服器
+        此版本記錄保存在這台裝置；可到「歷史記錄」查閱，並於「設定」匯出備份。
       </div>
 
       {/* 該品號交易明細 */}
