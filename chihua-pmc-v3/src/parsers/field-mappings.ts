@@ -26,14 +26,19 @@ export function matchField(
 }
 
 export const BOMR02_FIELDS: FieldMapping[] = [
-  { standard: '母件料號', aliases: ['母件品號', '父階料號', '父件料號', '母件品號/Mother Item No'] },
+  { standard: '母件料號', aliases: ['母件品號', '父階料號', '父件料號', '母件品號/Mother Item No', '主件品號'] },
   { standard: '母件品名', aliases: ['母件名稱', '父階品名', '父件品名'] },
-  { standard: '子件料號', aliases: ['子件品號', '子階料號', '元件料號', '子件品號/Component Item No'] },
+  { standard: '子件料號', aliases: ['子件品號', '子階料號', '元件料號', '子件品號/Component Item No', '元件品號'] },
   { standard: '子件品名', aliases: ['子件名稱', '子階品名', '元件品名'] },
   { standard: '組成用量', aliases: ['用量', '基本用量', '每單位用量', '組成數量'] },
-  { standard: '損耗率', aliases: ['損耗比率', '報廢率', '損耗%'] },
+  { standard: '損耗率', aliases: ['損耗比率', '報廢率', '損耗%', '損耗率%'] },
   { standard: '單位', aliases: ['計量單位', '庫存單位'] },
-  { standard: '階層', aliases: ['BOM階', 'BOM階層', '層級', '展階'] },
+  { standard: '階層', aliases: ['BOM階', 'BOM階層', '層級', '展階', '階次'] },
+  { standard: '底數', aliases: [] },
+  { standard: '規格', aliases: [] },
+  { standard: '屬性', aliases: ['材料型態'] },
+  { standard: '生效日期', aliases: [] },
+  { standard: '失效日期', aliases: [] },
 ];
 
 export const INVR17_FIELDS: FieldMapping[] = [
@@ -46,6 +51,7 @@ export const INVR17_FIELDS: FieldMapping[] = [
   { standard: '已分配量', aliases: ['分配量', '已分配數量', '預約量'] },
   { standard: '單位', aliases: ['計量單位', '庫存單位'] },
   { standard: '批號', aliases: ['批次', 'LOT', '批號/Lot No'] },
+  { standard: '庫別名稱', aliases: ['倉庫名稱'] },
 ];
 
 export const LRPR05_FIELDS: FieldMapping[] = [
@@ -105,21 +111,33 @@ export const PURR25_FIELDS: FieldMapping[] = [
   { standard: '料號', aliases: ['品號', '物料編號'] },
   { standard: '品名', aliases: ['物料名稱', '名稱'] },
   { standard: '未交量', aliases: ['未交數量', '未收數量', '餘額'] },
-  { standard: '預交日期', aliases: ['預計交期', '交貨日期', '廠商回覆交期'] },
+  { standard: '預交日期', aliases: ['預計交期', '交貨日期', '廠商回覆交期', '預交日'] },
   { standard: '最新回覆日', aliases: ['最新回覆交期', '最近回覆日', '回覆日期'] },
   { standard: '備註', aliases: ['說明', '附註', '摘要'] },
+  { standard: '採購日期', aliases: ['訂單日期', '下單日期'] },
+  { standard: '規格', aliases: [] },
+  { standard: '採購量', aliases: ['採購數量', '訂單數量'] },
+  { standard: '已交量', aliases: ['已交數量', '已收數量'] },
+  { standard: '待驗中量', aliases: [] },
+  { standard: '單位', aliases: ['計量單位'] },
+  { standard: '採購人員', aliases: ['採購員'] },
 ];
 
 export const MOCR10_FIELDS: FieldMapping[] = [
-  { standard: '製令號碼', aliases: ['製令單號', '製令號', '工單號碼', '工單號', '製令單別-單號'] },
+  { standard: '製令號碼', aliases: ['製令單號', '製令號', '工單號碼', '工單號', '製令單別-單號', '製令編號'] },
   { standard: '產品料號', aliases: ['產品品號', '料號', '品號'] },
   { standard: '產品品名', aliases: ['品名', '產品名稱', '名稱'] },
   { standard: '預計產量', aliases: ['計劃量', '計畫量', '預計數量', '生產數量'] },
   { standard: '已完工量', aliases: ['完工數量', '已完成量', '已生產量', '完工量'] },
   { standard: '未完工量', aliases: ['待完工量', '未完成量', '欠數', '未生產量'] },
-  { standard: '預計開工日', aliases: ['開工日期', '計劃開工日', '預計開工日期'] },
-  { standard: '需求日期', aliases: ['需求日', '預計完工日', '完工日期'] },
-  { standard: '狀態', aliases: ['製令狀態', '工單狀態'] },
+  { standard: '預計開工日', aliases: ['開工日期', '計劃開工日', '預計開工日期', '預計開工'] },
+  { standard: '需求日期', aliases: ['需求日', '預計完工日', '完工日期', '預計完工'] },
+  { standard: '狀態', aliases: ['製令狀態', '工單狀態', '狀態碼'] },
+  { standard: '確認碼', aliases: [] },
+  { standard: '開單日期', aliases: [] },
+  { standard: '急料', aliases: [] },
+  { standard: '入庫庫別', aliases: [] },
+  { standard: '備註', aliases: ['說明'] },
 ];
 
 export const REPORT_FIELD_MAPPINGS: Record<string, FieldMapping[]> = {

@@ -57,6 +57,8 @@ export interface SupplierPromise {
   promisedDate: string;
   latestPromiseDate: string;
   remark: string;
+  orderQuantity?: number;
+  receivedQuantity?: number;
   _sourceReport: string;
   _sourceRow: number;
   _sourceFile: string;

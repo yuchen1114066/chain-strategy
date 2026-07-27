@@ -25,12 +25,12 @@ const REPORT_SIGNATURES: ReportSignature[] = [
     type: 'BOMR02',
     sheetKeywords: ['BOM', 'BOMR02', '用料', '物料清單'],
     titleKeywords: ['BOM', '用料清單', '物料清單', 'BOMR02', '產品結構'],
-    requiredFields: ['母件料號', '子件料號', '組成用量'],
+    requiredFields: ['母件料號', '子件料號'],
   },
   {
     type: 'INVR17',
-    sheetKeywords: ['INVR17', '庫存', '存貨'],
-    titleKeywords: ['庫存明細', 'INVR17', '存貨明細', '庫存報表'],
+    sheetKeywords: ['INVR17', 'INVR18', '庫存', '存貨'],
+    titleKeywords: ['庫存明細', 'INVR17', 'INVR18', '存貨明細', '庫存報表'],
     requiredFields: ['料號', '庫存量'],
   },
   {
@@ -47,27 +47,45 @@ const REPORT_SIGNATURES: ReportSignature[] = [
   },
   {
     type: 'PURR25',
-    sheetKeywords: ['PURR25', '預交', '廠商'],
-    titleKeywords: ['廠商預交', 'PURR25', '預交資料', '供應商回覆'],
-    requiredFields: ['採購單號', '料號', '預交日期'],
+    sheetKeywords: ['PURR25', '預交', '廠商', '預計進貨'],
+    titleKeywords: ['廠商預交', 'PURR25', '預交資料', '供應商回覆', '廠商預計進貨', '預計進貨表'],
+    requiredFields: ['採購單號', '料號'],
   },
   {
     type: 'MOCR10',
     sheetKeywords: ['MOCR10', '製令', '工單'],
-    titleKeywords: ['製令', 'MOCR10', '製造命令', '工單', '製令資料'],
+    titleKeywords: ['製令', 'MOCR10', '製造命令', '工單', '製令資料', '製令明細'],
     requiredFields: ['製令號碼', '產品料號'],
   },
 ];
 
+const FILE_NAME_REPORT_MAP: Record<string, ReportType> = {
+  BOMR02: 'BOMR02',
+  INVR17: 'INVR17',
+  INVR18: 'INVR17',
+  LRPR05: 'LRPR05',
+  PURR16: 'PURR16',
+  PURR25: 'PURR25',
+  MOCR10: 'MOCR10',
+};
+
 export function detectReportType(
   sheetName: string,
   rows: unknown[][],
-  _fileName: string
+  fileName: string
 ): DetectionResult | null {
   const results: DetectionResult[] = [];
 
   for (const sig of REPORT_SIGNATURES) {
     let score = 0;
+
+    const normFile = fileName.replace(/\s/g, '').toUpperCase();
+    for (const [code, type] of Object.entries(FILE_NAME_REPORT_MAP)) {
+      if (type === sig.type && normFile.includes(code.toUpperCase())) {
+        score += 25;
+        break;
+      }
+    }
 
     const normSheet = sheetName.replace(/\s/g, '').toUpperCase();
     for (const kw of sig.sheetKeywords) {

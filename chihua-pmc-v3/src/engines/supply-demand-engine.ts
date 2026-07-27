@@ -7,7 +7,6 @@ import type {
   MaterialPeggingResult,
   ManufacturingOrderAllocation,
   PurchaseOrderAllocation,
-  PurchaseOrderMoAllocation,
   SupplyDemandEntry,
   NextRequiredPo,
 } from '../types/models';

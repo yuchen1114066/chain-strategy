@@ -80,6 +80,31 @@ function getCellValue(row: unknown[], colIdx: number): unknown {
   return row[colIdx];
 }
 
+function forwardFillGroupedColumns(
+  dataRows: unknown[][],
+  mapping: Record<string, string>,
+  fields: string[]
+): void {
+  const colIndices = fields.map((f) => {
+    const colStr = mapping[`${f}_col`];
+    return colStr !== undefined ? parseInt(colStr, 10) : -1;
+  });
+  const lastValues: (unknown)[] = colIndices.map(() => '');
+  for (const row of dataRows) {
+    if (!row) continue;
+    for (let j = 0; j < colIndices.length; j++) {
+      const ci = colIndices[j];
+      if (ci < 0) continue;
+      const val = ci < row.length ? row[ci] : '';
+      if (val !== '' && val !== null && val !== undefined) {
+        lastValues[j] = val;
+      } else if (lastValues[j]) {
+        row[ci] = lastValues[j];
+      }
+    }
+  }
+}
+
 function parseDetectedReport(
   reportType: ReportType,
   rows: unknown[][],
@@ -90,6 +115,11 @@ function parseDetectedReport(
   opts?: ExcelParseOptions
 ): ParseResult<unknown> {
   const dataRows = rows.slice(headerRow + 1);
+
+  if (reportType === 'PURR25') {
+    forwardFillGroupedColumns(dataRows, fieldMapping, ['廠商代號', '廠商簡稱']);
+  }
+
   const errors: ImportError[] = [];
   const data: unknown[] = [];
   let successCount = 0;
@@ -199,6 +229,8 @@ function parseRow(
       const parentMaterialNo = s('母件料號');
       const componentMaterialNo = s('子件料號');
       if (!parentMaterialNo && !componentMaterialNo) return null;
+      const levelStr = s('階層');
+      if (levelStr === '0' || levelStr === '.0') return null;
       return {
         parentMaterialNo,
         parentMaterialName: s('母件品名'),
@@ -215,6 +247,8 @@ function parseRow(
     case 'INVR17': {
       const materialNo = s('料號');
       if (!materialNo) return null;
+      const firstCell = String(row[0] ?? '').trim();
+      if (firstCell.includes('小計') || firstCell.includes('會計科目')) return null;
       return {
         warehouse: s('庫別'),
         materialNo,
@@ -293,6 +327,8 @@ function parseRow(
         promisedDate: d('預交日期'),
         latestPromiseDate: d('最新回覆日'),
         remark: s('備註'),
+        orderQuantity: n('採購量'),
+        receivedQuantity: n('已交量'),
         ...base,
       } satisfies SupplierPromise;
     }
