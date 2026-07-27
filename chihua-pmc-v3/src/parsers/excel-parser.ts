@@ -237,8 +237,8 @@ function parseRow(
       const qty = n('異動數量');
       const docNo = s('單據號碼') || s('備註');
 
-      const isSupply = /進貨|入庫|供給|採購/.test(transactionType);
-      const isDemand = /領用|需求|扣帳|出庫/.test(transactionType);
+      const isSupply = /進貨|入庫|供給|採購|生產/.test(transactionType);
+      const isDemand = /領用|需求|扣帳|出庫|銷售/.test(transactionType);
 
       return {
         materialNo,

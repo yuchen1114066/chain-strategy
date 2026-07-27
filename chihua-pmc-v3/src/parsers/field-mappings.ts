@@ -6,8 +6,8 @@ export interface FieldMapping {
 function normalize(s: string): string {
   return s
     .replace(/[\r\n\t]/g, '')
-    .replace(/\s+/g, '')
-    .replace(/[（-）　，：；]/g, '')
+    .replace(/[\s　]+/g, '')
+    .replace(/[（-），：；]/g, '')
     .trim();
 }
 
@@ -64,22 +64,37 @@ export const LRPR05_FIELDS: FieldMapping[] = [
   { standard: '單據號碼', aliases: ['單號', '來源單號', '文件號碼'] },
 ];
 
+export const MOCR11_FIELDS: FieldMapping[] = [
+  { standard: '領料日期', aliases: ['發料日期', '出庫日期'] },
+  { standard: '領料單號', aliases: ['發料單號'] },
+  { standard: '廠別', aliases: ['工廠'] },
+  { standard: '生產線別', aliases: ['線別'] },
+  { standard: '材料品號', aliases: ['品號', '料號', '物料編號'] },
+  { standard: '領料數量', aliases: ['發料數量', '出庫數量'] },
+  { standard: '製令單號', aliases: ['製令號碼', '工單號碼'] },
+  { standard: '批號', aliases: [] },
+];
+
 export const PURR16_FIELDS: FieldMapping[] = [
   { standard: '採購單號', aliases: ['訂單單號', '採購單別-單號', '單號', '採購單別'] },
   { standard: '項次', aliases: ['項目', '序號', '採購序'] },
   { standard: '廠商代號', aliases: ['供應商代號', '廠商編號', '供應商編號'] },
-  { standard: '廠商簡稱', aliases: ['供應商名稱', '廠商名稱', '供應商簡稱'] },
-  { standard: '料號', aliases: ['品號', '物料編號', '採購品號'] },
-  { standard: '品名', aliases: ['物料名稱', '名稱', '採購品名'] },
-  { standard: '規格', aliases: [] },
+  { standard: '廠商簡稱', aliases: ['供應商名稱', '廠商名稱', '供應商簡稱', '簡稱'] },
+  { standard: '料號', aliases: ['品號', '物料編號', '採購品號', '品    號'] },
+  { standard: '品名', aliases: ['物料名稱', '名稱', '採購品名', '品    名'] },
+  { standard: '規格', aliases: ['規    格'] },
   { standard: '單位', aliases: ['計量單位', '採購單位'] },
   { standard: '採購量', aliases: ['採購數量', '訂單數量', '訂購量', '原幣採購量'] },
   { standard: '已交量', aliases: ['已交數量', '已收數量', '已驗收量', '已收量'] },
   { standard: '未交量', aliases: ['未交數量', '未收數量', '餘額', '尚未交量'] },
   { standard: '採購日期', aliases: ['訂單日期', '下單日期'] },
-  { standard: '預交日期', aliases: ['預計交期', '交貨日期', '預計交貨日'] },
+  { standard: '預交日期', aliases: ['預計交期', '交貨日期', '預計交貨日', '預交日'] },
   { standard: '狀態', aliases: ['單據狀態', '訂單狀態'] },
   { standard: '採購人員', aliases: ['採購員', '請購人', '負責人'] },
+  { standard: '急料', aliases: [] },
+  { standard: '單價', aliases: ['單    價'] },
+  { standard: '金額', aliases: ['金    額'] },
+  { standard: '請購單號', aliases: [] },
 ];
 
 export const PURR25_FIELDS: FieldMapping[] = [
@@ -114,4 +129,5 @@ export const REPORT_FIELD_MAPPINGS: Record<string, FieldMapping[]> = {
   PURR16: PURR16_FIELDS,
   PURR25: PURR25_FIELDS,
   MOCR10: MOCR10_FIELDS,
+  MOCR11: MOCR11_FIELDS,
 };
