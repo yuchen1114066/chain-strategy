@@ -20,6 +20,7 @@ const L_NAV = [
 ];
 
 const FOOTER_NAV = [
+  { href: "/erp/material-submittal", label: "材料送審匯入",  icon: "▤" },
   { href: "/erp/admin/sync",       label: "ERP SYNC",        icon: "↻" },
   { href: "/erp/governance",       label: "DATA GOVERNANCE", icon: "⚙" },
   { href: "/erp/admin",            label: "ADMIN TOOLS",     icon: "⌘" },
